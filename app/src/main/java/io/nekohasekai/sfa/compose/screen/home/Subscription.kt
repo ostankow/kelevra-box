@@ -88,6 +88,9 @@ data class SubscriptionInfo(
      * Обоих полей может не быть вовсе — старый сервер их не присылает; тогда строк на
      * экране просто нет, пустые там хуже отсутствия.
      */
+    val accessCode: String? = null,
+    val windowsUrl: String? = null,
+    val trialPending: Boolean = false,
     val personName: String? = null,
     val deviceName: String? = null,
     /**
@@ -279,6 +282,9 @@ suspend fun bazaPodpiski(): String? = withContext(Dispatchers.IO) {
 
 /** Разбор ответа /info. Без сети и Android — проверяется тестами. */
 fun razobratSvodku(json: JSONObject): SubscriptionInfo = SubscriptionInfo(
+    accessCode = json.optJSONObject("account")?.optString("code")?.takeIf { it.isNotBlank() },
+    windowsUrl = json.optJSONObject("account")?.optString("windows_url")?.takeIf { it.startsWith("https://") },
+    trialPending = json.optJSONObject("account")?.optBoolean("trial_pending") ?: false,
     name = json.optString("name"),
     active = json.optBoolean("active"),
     expires = json.optString("expires").takeIf { it.isNotBlank() && it != "null" },

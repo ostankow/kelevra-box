@@ -32,6 +32,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import io.nekohasekai.sfa.TrialRegistration
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,7 +94,10 @@ fun ConnectScreen(
                     ?.let { KodPole.syroe(it) } ?: "",
         )
     }
-    val busy = sostoyanie is VhodPoKodu.Sostoyanie.Idet
+    val scope = rememberCoroutineScope()
+    var registering by remember { mutableStateOf(false) }
+    var registrationError by remember { mutableStateOf<String?>(null) }
+    val busy = registering || sostoyanie is VhodPoKodu.Sostoyanie.Idet
     val oshibka = (sostoyanie as? VhodPoKodu.Sostoyanie.Oshibka)?.prichina
     val limit = (oshibka as? LimitUstroystv)?.tekst
     // Текст ошибки считается один раз на ошибку: он спрашивает систему, есть ли сеть.
@@ -127,12 +133,29 @@ fun ConnectScreen(
             } else StepCode(
                 input = input,
                 busy = busy,
-                error = error,
+                error = registrationError ?: error,
                 onInput = {
                     input = KodPole.syroe(it)
                     vhod.sbrositOshibku()
                 },
                 onPaste = { input = clipboardText(context)?.let { KodPole.vstavka(it) } ?: input },
+                onRegister = {
+                    if (!busy) scope.launch {
+                        registering = true
+                        registrationError = null
+                        try {
+                            val newCode = TrialRegistration.register()
+                            input = newCode
+                            vhod.nachat(newCode)
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            registrationError = e.message ?: "Регистрация временно недоступна"
+                        } finally {
+                            registering = false
+                        }
+                    }
+                },
                 onNext = { connect() },
                 onBack = onBack,
             )
@@ -208,6 +231,7 @@ private fun ColumnScope.StepCode(
     error: String?,
     onInput: (String) -> Unit,
     onPaste: () -> Unit,
+    onRegister: () -> Unit,
     onNext: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -291,6 +315,9 @@ private fun ColumnScope.StepCode(
     } else {
         KButton(text = "Продолжить", onClick = onNext, enabled = input.isNotBlank())
     }
+    Spacer(Modifier.height(8.dp))
+    KButton(text = "Зарегистрироваться", onClick = onRegister, enabled = !busy, ghost = true)
+    Text(text = "3 дня · 1 ГБ · одно устройство", color = colors.Dim, fontSize = 12.sp)
     Spacer(Modifier.height(8.dp))
     KButton(text = "Назад", onClick = onBack, ghost = true)
     Spacer(Modifier.height(20.dp))

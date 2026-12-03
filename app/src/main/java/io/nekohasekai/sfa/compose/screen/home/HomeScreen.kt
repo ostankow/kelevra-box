@@ -31,6 +31,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import io.nekohasekai.sfa.compose.theme.KButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -45,7 +50,6 @@ import io.nekohasekai.sfa.bg.path.PathWords
 import io.nekohasekai.sfa.compose.theme.DialState
 import io.nekohasekai.sfa.compose.theme.K
 import io.nekohasekai.sfa.compose.theme.KBadge
-import io.nekohasekai.sfa.compose.theme.KButton
 import io.nekohasekai.sfa.compose.theme.KCard
 import io.nekohasekai.sfa.compose.theme.KDial
 import io.nekohasekai.sfa.compose.theme.KDim
@@ -170,6 +174,16 @@ fun HomeScreen(
         if (hasProfile) {
             SubscriptionRefresh.loadInfo()
             SubscriptionRefresh.loadLocal()
+        }
+    }
+    LaunchedEffect(hasProfile, subscription?.trialPending) {
+        while (hasProfile && subscription?.trialPending == true) {
+            delay(30_000)
+            val updated = SubscriptionRefresh.loadInfo()
+            if (updated != null && !updated.trialPending) {
+                SubscriptionRefresh.request()
+                break
+            }
         }
     }
     // Оплата: спрашиваем, только пока экран показан (при показе и возврате в приложение,
@@ -644,6 +658,25 @@ fun HomeScreen(
                             showOplata = true
                         },
                     )
+                }
+                val copyContext = LocalContext.current
+                sub?.accessCode?.let { code ->
+                    KCard {
+                        KRowItem(label = "Код доступа", title = code)
+                        KButton(text = "Скопировать код", ghost = true, onClick = {
+                            (copyContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                                .setPrimaryClip(ClipData.newPlainText("Код Kelevra", code))
+                        })
+                    }
+                }
+                sub?.windowsUrl?.takeIf { sub?.trialPending != true }?.let { url ->
+                    KButton(text = "Скопировать ссылку для Windows", ghost = true, onClick = {
+                        (copyContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
+                            .setPrimaryClip(ClipData.newPlainText("Kelevra для Windows", url))
+                    })
+                }
+                if (sub?.trialPending == true) {
+                    Text(text = "Пробный доступ. Для продления обратитесь к администратору.", color = colors.Dim)
                 }
                 val person = sub?.personName
                 val device = sub?.deviceName
