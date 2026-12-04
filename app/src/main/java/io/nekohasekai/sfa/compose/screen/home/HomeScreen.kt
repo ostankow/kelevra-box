@@ -508,7 +508,7 @@ fun HomeScreen(
         }
 
         Row(Modifier.fillMaxWidth().padding(top = 20.dp, end = 20.dp), horizontalArrangement = Arrangement.End) {
-            OrganizationLogo()
+            AdvertisementSlot()
         }
         Spacer(Modifier.height(20.dp))
     }
