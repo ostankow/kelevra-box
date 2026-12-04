@@ -507,7 +507,10 @@ fun HomeScreen(
             }
         }
 
-        Spacer(Modifier.height(40.dp))
+        Row(Modifier.fillMaxWidth().padding(top = 20.dp, end = 20.dp), horizontalArrangement = Arrangement.End) {
+            OrganizationLogo()
+        }
+        Spacer(Modifier.height(20.dp))
     }
 
     val oplataShtorka = oplata?.takeIf { it.platit }
