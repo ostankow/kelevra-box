@@ -317,10 +317,11 @@ fun HomeScreen(
         }
     }.ifBlank { null }
 
+    Box(modifier.fillMaxSize().background(colors.Bg)) {
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .background(colors.Bg)
+            .padding(bottom = 112.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -507,10 +508,9 @@ fun HomeScreen(
             }
         }
 
-        Row(Modifier.fillMaxWidth().padding(top = 20.dp, end = 20.dp), horizontalArrangement = Arrangement.End) {
-            AdvertisementSlot()
-        }
         Spacer(Modifier.height(20.dp))
+    }
+    AdvertisementSlot(Modifier.align(Alignment.BottomEnd).padding(end = 20.dp, bottom = 10.dp))
     }
 
     val oplataShtorka = oplata?.takeIf { it.platit }

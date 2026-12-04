@@ -90,9 +90,9 @@ fun AdvertisementSlot(modifier:Modifier=Modifier) {
         BitmapFactory.decodeByteArray(data,0,data.size)?.asImageBitmap()
     }.getOrNull()}
     if(bitmap==null){OrganizationLogo(modifier);return}
-    val background=remember(item.background){runCatching {Color(android.graphics.Color.parseColor(item.background))}.getOrDefault(Color(0xFF10212B))}
+    val background=remember(item.background){runCatching {if(item.background=="transparent")Color.Transparent else Color(android.graphics.Color.parseColor(item.background))}.getOrDefault(Color(0xFF10212B))}
     Column(modifier.width(122.dp).background(background,RoundedCornerShape(8.dp)).clickable {uri.openUri(item.link)}.padding(4.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Image(bitmap,item.title,Modifier.width(114.dp).height(74.dp),contentScale=ContentScale.Fit)
-        Text("реклама",fontSize=8.sp,color=if(item.background.uppercase()=="#10212B")Color.White.copy(alpha=.65f) else Color.Black.copy(alpha=.65f))
+        Text("реклама",fontSize=8.sp,color=if(item.background=="transparent" || item.background.uppercase()=="#10212B")Color.White.copy(alpha=.65f) else Color.Black.copy(alpha=.65f))
     }
 }
