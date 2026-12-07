@@ -397,7 +397,7 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
                     )
                 }
             if (uri.scheme != "sing-box" || uri.host != "import-remote-profile") {
-                _uiState.update { it.copy(errorMessage = "Это не ссылка на профиль Kelevra") }
+                _uiState.update { it.copy(errorMessage = "Это не ссылка на профиль «Румб ВПН»") }
                 imageAnalysis?.setAnalyzer(analysisExecutor, imageAnalyzer!!)
                 return false
             }

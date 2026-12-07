@@ -344,7 +344,7 @@ private fun ColumnScope.StepPermission(onNext: () -> Unit) {
     StepHeader(
         icon = Icons.Outlined.Shield,
         title = "Разрешения",
-        text = "Android запросит разрешение на уведомления и на подключение к сети Kelevra. " +
+        text = "Android запросит разрешение на уведомления и на подключение через «Румб ВПН». " +
             "Оба запроса нужно подтвердить.",
     )
 

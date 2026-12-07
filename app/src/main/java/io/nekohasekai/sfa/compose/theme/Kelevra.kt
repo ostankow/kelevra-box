@@ -5,6 +5,7 @@ package io.nekohasekai.sfa.compose.theme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -13,19 +14,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.nekohasekai.sfa.R
 
-/**
- * Дизайн-система Kelevra на телефоне.
- *
- * Цвета и размеры сюда не пишутся: они лежат в общем файле токенов
- * `design-tokens/src/main/kotlin/dev/hryn/kelevra/KTokens.kt`, который подключён
- * исходником и в это приложение, и в десктопный клиент. Ниже только пробросы под
- * привычными именами (`K`, `KColors`, `KDim`) и шрифты — единственное, что здесь
- * действительно платформенное.
- */
+/** Палитра Румб ВПН для Android. XML-ресурсы темы используют те же значения. */
 typealias KColors = dev.hryn.kelevra.KColors
 
-val KDark = dev.hryn.kelevra.KDark
-val KLight = dev.hryn.kelevra.KLight
+val KDark = dev.hryn.kelevra.KDark.copy(
+    Bg = Color(0xFF081018),
+    Surface = Color(0xFF121F29),
+    Sunken = Color(0xFF0B1620),
+    Border = Color(0xFF2D4251),
+    Text = Color(0xFFF3F8FC),
+    Dim = Color(0xFFA8BAC4),
+    Dim2 = Color(0xFF8096A3),
+    Accent = Color(0xFF63FAC9),
+    AccentInk = Color(0xFF092B25),
+    Ok = Color(0xFF63FAC9),
+)
+
+val KLight = dev.hryn.kelevra.KLight.copy(
+    Bg = Color(0xFFF2F9FB),
+    Surface = Color(0xFFFFFFFF),
+    Sunken = Color(0xFFE6F3F4),
+    Border = Color(0xFFC6DDE0),
+    Text = Color(0xFF142A35),
+    Dim = Color(0xFF405E6A),
+    Dim2 = Color(0xFF536E78),
+    Accent = Color(0xFF086B5B),
+    AccentInk = Color(0xFFFFFFFF),
+    Ok = Color(0xFF136D5E),
+)
+
 val LocalKColors = dev.hryn.kelevra.LocalKColors
 
 /** Скругления и отступы: одни и те же числа на телефоне и на десктопе. */

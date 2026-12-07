@@ -68,6 +68,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
@@ -341,7 +342,12 @@ fun HomeScreen(
         }
     }.ifBlank { null }
 
-    Box(modifier.fillMaxSize().background(colors.Bg)) {
+    val background = if (colors.isDark) {
+        Modifier.background(Brush.verticalGradient(listOf(colors.Surface, colors.Bg)))
+    } else {
+        Modifier.background(colors.Bg)
+    }
+    Box(modifier.fillMaxSize().then(background)) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -715,14 +721,14 @@ fun HomeScreen(
                         KRowItem(label = "Код доступа", title = code)
                         KButton(text = "Скопировать код", ghost = true, onClick = {
                             (copyContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                                .setPrimaryClip(ClipData.newPlainText("Код Kelevra", code))
+                                .setPrimaryClip(ClipData.newPlainText("Код Румб ВПН", code))
                         })
                     }
                 }
                 sub?.windowsUrl?.takeIf { sub?.trialPending != true }?.let { url ->
                     KButton(text = "Скопировать ссылку для Windows", ghost = true, onClick = {
                         (copyContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)
-                            .setPrimaryClip(ClipData.newPlainText("Kelevra для Windows", url))
+                            .setPrimaryClip(ClipData.newPlainText("Румб ВПН для Windows", url))
                     })
                 }
                 if (sub?.trialPending == true) {

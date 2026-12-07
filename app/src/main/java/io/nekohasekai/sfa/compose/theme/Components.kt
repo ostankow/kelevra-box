@@ -103,7 +103,7 @@ fun KDial(
             contentPadding = PaddingValues(8.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (orbit) accent else colors.Sunken,
-                contentColor = if (orbit) colors.Bg else accent,
+                contentColor = if (orbit && state == DialState.On) colors.AccentInk else if (orbit) colors.Bg else accent,
                 disabledContainerColor = colors.Sunken,
                 disabledContentColor = accent,
             ),

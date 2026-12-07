@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <!-- App -->
-    <string name="app_name" translatable="false">Kelevra</string>
+    <string name="app_name" translatable="false">Румб ВПН</string>
     <string name="app_version_title">Версия приложения</string>
     <string name="language">Язык</string>
     <string name="system_default">Как в системе</string>
@@ -582,7 +582,7 @@
     <string name="oom_report_kill_connections_description">Завершить все соединения для освобождения памяти при превышении лимита памяти сервиса.</string>
 
     <!-- Xposed Module -->
-    <string name="xposed_description">Kelevra: расширенные права</string>
+    <string name="xposed_description">Румб ВПН: расширенные права</string>
 
     <!-- Privileged Enhancement -->
     <string name="privilege_module_title">Привилегированные модули</string>
@@ -772,10 +772,10 @@
       человек реально увидит от Android на русском телефоне: узнавание и есть весь смысл
       этих превью, а по-английски они не узнавались вовсе.
     -->
-    <string name="system_ask_notifications_title">Разрешить приложению Kelevra отправлять вам уведомления?</string>
+    <string name="system_ask_notifications_title">Разрешить приложению «Румб ВПН» отправлять вам уведомления?</string>
     <string name="system_ask_notifications_yes">Разрешить</string>
     <string name="system_ask_notifications_no">Запретить</string>
-    <string name="system_ask_vpn_title">Kelevra запрашивает разрешение на настройку VPN-подключения…</string>
+    <string name="system_ask_vpn_title">«Румб ВПН» запрашивает разрешение на настройку VPN-подключения…</string>
     <string name="system_ask_vpn_yes">ОК</string>
     <string name="system_ask_vpn_no">Отмена</string>
 

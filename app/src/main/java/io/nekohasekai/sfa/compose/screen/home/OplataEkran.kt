@@ -353,7 +353,7 @@ private fun KnopkaKopirovat(context: Context, tekst: String) {
 
 private fun kopirovat(context: Context, tekst: String, skopirovano: String) {
     val manager = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-    runCatching { manager.setPrimaryClip(ClipData.newPlainText("Kelevra", tekst)) }
+    runCatching { manager.setPrimaryClip(ClipData.newPlainText("Румб ВПН", tekst)) }
     // С Android 13 система сама показывает, что скопировано; раньше — своё короткое сообщение.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         Toast.makeText(context, skopirovano, Toast.LENGTH_SHORT).show()

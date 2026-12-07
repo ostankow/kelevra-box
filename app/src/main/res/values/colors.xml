@@ -1,28 +1,23 @@
 <resources>
-    <!--
-      Токены фирменного стиля для XML-части (экраны на View, диалоги, системные полосы).
-      Значения ровно те же, что в design-tokens/src/main/kotlin/dev/hryn/kelevra/KTokens.kt:
-      здесь светлая тема, тёмная лежит в values-night/colors.xml.
-      Правится в двух местах одновременно — XML нельзя прочитать из Kotlin-исходника.
-    -->
-    <color name="k_bg">#fbfbfa</color>
-    <color name="k_surface">#ffffff</color>
-    <color name="k_sunken">#f1f2ee</color>
-    <color name="k_line">#e3e5df</color>
-    <color name="k_ink">#16181a</color>
-    <color name="k_ink_2">#5b615d</color>
-    <color name="k_ink_3">#8d938e</color>
-    <color name="k_accent">#5f7a33</color>
-    <color name="k_accent_ink">#ffffff</color>
-    <color name="k_ok">#1f7a68</color>
+    <!-- Та же палитра, что в compose/theme/Kelevra.kt. -->
+    <color name="k_bg">#F2F9FB</color>
+    <color name="k_surface">#FFFFFF</color>
+    <color name="k_sunken">#E6F3F4</color>
+    <color name="k_line">#C6DDE0</color>
+    <color name="k_ink">#142A35</color>
+    <color name="k_ink_2">#405E6A</color>
+    <color name="k_ink_3">#536E78</color>
+    <color name="k_accent">#086B5B</color>
+    <color name="k_accent_ink">#FFFFFF</color>
+    <color name="k_ok">#136D5E</color>
     <color name="k_warn">#b06f16</color>
     <color name="k_err">#b03a2e</color>
 
     <!-- затравка Material You: не используется, держим на акценте, а не на розовом апстрима -->
-    <color name="seed">#5f7a33</color>
-    <color name="surface_80">#CCFBFBFA</color>
+    <color name="seed">#086B5B</color>
+    <color name="surface_80">#CCF2F9FB</color>
 
-    <color name="blue_grey_600">#5b615d</color>
+    <color name="blue_grey_600">#405E6A</color>
 
     <!--
       Палитра терминала ANSI: расшифровка кодов 31-37 в журнале ядра (ColorUtils).
