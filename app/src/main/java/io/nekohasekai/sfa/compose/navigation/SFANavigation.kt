@@ -35,6 +35,7 @@ import io.nekohasekai.sfa.compose.screen.home.ChannelRow
 import io.nekohasekai.sfa.compose.screen.home.ComplaintScreen
 import io.nekohasekai.sfa.compose.screen.home.ConnectScreen
 import io.nekohasekai.sfa.compose.screen.home.HomeScreen
+import io.nekohasekai.sfa.compose.screen.home.TunnelTraffic
 import io.nekohasekai.sfa.compose.screen.home.OlcRtcScreen
 import io.nekohasekai.sfa.compose.screen.home.SimpleSettingsScreen
 import io.nekohasekai.sfa.compose.screen.dashboard.GroupsCard
@@ -145,6 +146,16 @@ fun SFANavHost(
                     },
                     hasProfile = uiState.selectedProfileId != -1L,
                     activeChannel = uiState.activeChannel,
+                    traffic = if (uiState.trafficVisible && uiState.isStatusVisible) {
+                        TunnelTraffic(
+                            receiveRate = uiState.downlink,
+                            received = uiState.downlinkTotal,
+                            sendRate = uiState.uplink,
+                            sent = uiState.uplinkTotal,
+                        )
+                    } else {
+                        null
+                    },
                     onToggle = { onToggleService() },
                     onSelectChannel = { tag -> dashboardViewModel.selectChannel(tag) },
                     onConnect = { navController.navigate("connect") },

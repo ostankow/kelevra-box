@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DesktopWindows
 import androidx.compose.material.icons.outlined.DevicesOther
@@ -70,6 +71,28 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+
+data class TunnelTraffic(
+    val receiveRate: String,
+    val received: String,
+    val sendRate: String,
+    val sent: String,
+)
+
+@Composable
+private fun TrafficTile(title: String, rate: String?, total: String?, modifier: Modifier = Modifier) {
+    val colors = K
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier.background(colors.Sunken, shape).border(1.dp, colors.Border, shape).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(title, color = colors.Accent, fontSize = 12.sp)
+        Text(rate ?: "—", color = colors.Text, fontFamily = RobotoMono, fontWeight = FontWeight.Medium,
+            fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(total ?: "—", color = colors.Dim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
 
 /** Канал в списке: имя, задержка, выбран ли сейчас. */
 data class ChannelRow(val name: String, val delayMs: Int, val selected: Boolean)
@@ -129,6 +152,7 @@ fun HomeScreen(
     hasProfile: Boolean,
     transport: String? = null,
     activeChannel: String? = null,
+    traffic: TunnelTraffic? = null,
     onToggle: () -> Unit,
     onSelectChannel: (String) -> Unit,
     onConnect: () -> Unit,
@@ -327,32 +351,55 @@ fun HomeScreen(
     ) {
         Spacer(Modifier.height(28.dp))
 
+        val connectionTitle = when {
+            !hasProfile -> vid.tekst("podklyuchit", "Подключить")
+            busy && serviceStatus == Status.Starting -> "Подключение"
+            busy -> "Отключаюсь"
+            home -> "Дома"
+            noNetwork -> "Нет сети"
+            searching && wbTrialPending -> "Проверяю WB"
+            searching -> "Поиск пути"
+            roomRising -> "Подъём комнаты"
+            wbTitle != null -> wbTitle
+            // Короткое слово: «Комната не отвечает» вылезало за обод круга.
+            roomDead -> "Комната молчит"
+            squeezed -> "Медленно"
+            linkDead -> "Связи нет"
+            manualDead -> "Не отвечает"
+            measuring -> "Проверка связи"
+            running -> vid.tekst("podklyucheno", "Подключено")
+            else -> vid.tekst("otklyucheno", "Отключено")
+        }
+
+        val showOrbit = running && !home && !broken && !searching && !measuring && !roomRising && !wbRising
         KDial(
             state = state,
-            title = when {
-                !hasProfile -> vid.tekst("podklyuchit", "Подключить")
-                busy && serviceStatus == Status.Starting -> "Подключение"
-                busy -> "Отключаюсь"
-                home -> "Дома"
-                noNetwork -> "Нет сети"
-                searching && wbTrialPending -> "Проверяю WB"
-                searching -> "Поиск пути"
-                roomRising -> "Подъём комнаты"
-                wbTitle != null -> wbTitle
-                // Короткое слово: «Комната не отвечает» вылезало за обод круга.
-                roomDead -> "Комната молчит"
-                squeezed -> "Медленно"
-                linkDead -> "Связи нет"
-                manualDead -> "Не отвечает"
-                measuring -> "Проверка связи"
-                running -> vid.tekst("podklyucheno", "Подключено")
-                else -> vid.tekst("otklyucheno", "Отключено")
-            },
-            badge = if (running && !home && !broken) badgeOf(activeOutbound) else null,
-            place = place,
-            meta = meta,
+            action = if (running) "Отключить" else vid.tekst("podklyuchit", "Подключить"),
+            orbit = showOrbit,
             onClick = { if (hasProfile) onToggle() else onConnect() },
         )
+
+        if (running || busy) {
+            Spacer(Modifier.height(12.dp))
+            Text(connectionTitle, color = colors.Text, fontFamily = Montserrat, fontWeight = FontWeight.SemiBold)
+            if (place != null) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    if (!home && !broken) badgeOf(activeOutbound)?.let { KBadge(it, small = true) }
+                    Text(place, color = colors.Dim, fontSize = 13.sp)
+                }
+            }
+            if (meta != null) KHint(meta)
+        }
+        if (showOrbit) {
+            Spacer(Modifier.height(14.dp))
+            Row(
+                Modifier.padding(horizontal = 16.dp).widthIn(max = 308.dp).fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                TrafficTile("↓ Приём", traffic?.receiveRate, traffic?.received, Modifier.weight(1f))
+                TrafficTile("↑ Передача", traffic?.sendRate, traffic?.sent, Modifier.weight(1f))
+            }
+        }
 
         Spacer(Modifier.height(16.dp))
         KHint(

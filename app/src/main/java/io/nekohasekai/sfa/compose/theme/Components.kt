@@ -1,8 +1,25 @@
 package io.nekohasekai.sfa.compose.theme
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.outlined.DesktopWindows
+import androidx.compose.material.icons.outlined.Laptop
+import androidx.compose.material.icons.outlined.PowerSettingsNew
+import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.material.icons.outlined.TabletMac
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.unit.Dp
+import kotlin.math.cos
+import kotlin.math.sin
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -26,7 +43,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.scale
 import androidx.compose.foundation.shape.CircleShape
@@ -42,10 +58,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,140 +68,104 @@ import androidx.compose.ui.unit.sp
 /** Состояние круга: от него зависит цвет кольца и свечение. */
 enum class DialState { On, Off, Busy, Degraded, Broken }
 
-/**
- * Круг-состояние. Тонкое кольцо с бегущим по нему градиентом и живое свечение
- * внутри: показывает, что сеть жива, не занимая места под цифры.
- */
+/** Кнопка подключения и индикатор работающего туннеля. */
 @Composable
 fun KDial(
     state: DialState,
-    title: String,
-    badge: String?,
-    place: String?,
-    meta: String?,
+    action: String,
+    orbit: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    size: androidx.compose.ui.unit.Dp = KDim.DialSize,
 ) {
     val colors = K
-    val live = state != DialState.Off
-    // Цвет кольца. Решено 25.08.2026 после примерки на живом телефоне: подключённое
-    // кольцо идёт В ТОН акценту, а не отдельной ролью «норма». Бирюза рядом с оливой
-    // читалась как второй акцент, не в тон. Отличие «работает» от простой кнопки
-    // держится не цветом, а размером круга, надписью внутри и бегущим бликом.
-    val target = when (state) {
-        DialState.On -> colors.Accent
-        DialState.Busy -> colors.Accent
+    val accent = when (state) {
         DialState.Degraded -> colors.Warn
         DialState.Broken -> colors.Err
-        DialState.Off -> colors.Dim2.copy(alpha = 0.55f)
+        else -> colors.Accent
     }
-    val ring by animateColorAsState(target, tween(400), label = "ring")
-
-    val transition = rememberInfiniteTransition(label = "dial")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(if (state == DialState.On) 16000 else 3600, easing = LinearEasing)),
-        label = "angle",
-    )
-    val breath by transition.animateFloat(
-        initialValue = 0.30f,
-        targetValue = 0.85f,
-        animationSpec = infiniteRepeatable(tween(2800), RepeatMode.Reverse),
-        label = "breath",
-    )
-
-    // Нажатие: круг должен нажиматься как круг и отвечать сразу.
-    // Было — квадратная область (Box без обрезки), поэтому попадание в угол считалось
-    // попаданием в кнопку, а отклика не было видно вовсе: подсветка рисовалась под
-    // Canvas. Теперь область обрезана по кругу, а на нажатие круг заметно поджимается.
+    val shape = CircleShape
     val press = remember { MutableInteractionSource() }
     val pressed by press.collectIsPressedAsState()
-    val squeeze by animateFloatAsState(
-        targetValue = if (pressed) 0.955f else 1f,
-        animationSpec = tween(90),
-        label = "squeeze",
-    )
-
-    Box(
-        modifier = modifier
-            .size(size)
-            .scale(squeeze)
-            .clip(CircleShape)
-            .clickable(
-                enabled = state != DialState.Busy,
-                interactionSource = press,
-                indication = ripple(bounded = true),
-            ) { onClick() },
+    val scale by animateFloatAsState(if (pressed) 0.95f else 1f, label = "power")
+    BoxWithConstraints(
+        modifier = modifier.padding(horizontal = 16.dp).widthIn(max = 308.dp).fillMaxWidth(),
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(modifier = Modifier.size(size)) {
-            val r = this.size.minDimension / 2f
-            if (live) {
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        colors = listOf(ring.copy(alpha = 0.20f * breath), Color.Transparent),
-                        center = center,
-                        radius = r * 0.94f,
-                    ),
-                    radius = r,
-                )
-            }
-            val stroke = KDim.DialStroke.toPx()
-            if (live) {
-                rotate(angle) {
-                    drawCircle(
-                        // Бегущий блик делаем ступенью нейтральных токенов, а не
-                        // вторым акцентом: он каноном запрещён, а на одном цвете
-                        // кольцо слилось бы в ровное пятно.
-                        brush = Brush.sweepGradient(
-                            listOf(colors.Border, ring, colors.Border),
-                            center = center,
-                        ),
-                        radius = r - stroke,
-                        style = Stroke(width = stroke),
-                    )
-                }
+        val orbitSize = maxWidth
+        val buttonSize = if (orbit) orbitSize * 0.38f else minOf(184.dp, orbitSize)
+        if (orbit) DeviceOrbit(orbitSize, buttonSize, accent)
+        Button(
+            onClick = onClick,
+            enabled = state != DialState.Busy,
+            shape = shape,
+            interactionSource = press,
+            modifier = Modifier.size(buttonSize).scale(scale),
+            contentPadding = PaddingValues(8.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (orbit) accent else colors.Sunken,
+                contentColor = if (orbit) colors.Bg else accent,
+                disabledContainerColor = colors.Sunken,
+                disabledContentColor = accent,
+            ),
+            border = BorderStroke(1.dp, accent.copy(alpha = if (orbit) 1f else 0.55f)),
+        ) {
+            if (state == DialState.Busy) {
+                CircularProgressIndicator(modifier = Modifier.size(32.dp), color = accent)
             } else {
-                drawCircle(color = ring, radius = r - stroke, style = Stroke(width = stroke))
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(Icons.Outlined.PowerSettingsNew, null, Modifier.size(if (orbit) 33.dp else 48.dp))
+                    Spacer(Modifier.height(6.dp))
+                    Text(action, fontWeight = FontWeight.SemiBold, fontSize = 12.sp, textAlign = TextAlign.Center)
+                }
             }
         }
+    }
+}
 
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = title,
-                fontFamily = Montserrat,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = if (size > 190.dp) 19.sp else 16.sp,
-                letterSpacing = (-0.2).sp,
-                color = colors.Text,
-                textAlign = TextAlign.Center,
-            )
-            if (!place.isNullOrBlank()) {
-                Spacer(Modifier.height(7.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!badge.isNullOrBlank()) {
-                        KBadge(badge, small = true)
-                        Spacer(Modifier.width(7.dp))
-                    }
-                    Text(
-                        text = place,
-                        fontFamily = Montserrat,
-                        fontSize = 13.sp,
-                        color = colors.Dim,
-                    )
-                }
-            }
-            if (!meta.isNullOrBlank()) {
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    text = meta,
-                    fontFamily = RobotoMono,
-                    fontSize = 11.sp,
-                    letterSpacing = 0.4.sp,
-                    color = colors.Dim2,
+@Composable
+private fun DeviceOrbit(diameter: Dp, buttonSize: Dp, accent: Color) {
+    val transition = rememberInfiniteTransition(label = "devices")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 8f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 3200, easing = LinearEasing)),
+        label = "clockwise",
+    )
+    val active by remember { derivedStateOf { phase.toInt() % 8 } }
+    val icons = listOf(
+        Icons.Outlined.DesktopWindows, Icons.Outlined.Smartphone, Icons.Outlined.TabletMac,
+        Icons.Outlined.Smartphone, Icons.Outlined.Laptop, Icons.Outlined.Smartphone,
+        Icons.Outlined.TabletMac, Icons.Outlined.Smartphone,
+    )
+    val radius = diameter * 0.416f
+    val iconSize = diameter * 0.126f
+    Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            repeat(icons.size) { index ->
+                val angle = (index - 2) * Math.PI / 4
+                val direction = Offset(cos(angle).toFloat(), sin(angle).toFloat())
+                drawLine(
+                    color = accent.copy(alpha = if (index == active) 0.9f else 0.23f),
+                    start = center + direction * (buttonSize / 2 + 5.dp).toPx(),
+                    end = center + direction * (radius - iconSize / 2 - 3.dp).toPx(),
+                    strokeWidth = 2.dp.toPx(),
+                    cap = StrokeCap.Round,
                 )
+            }
+        }
+        icons.forEachIndexed { index, icon ->
+            val angle = (index - 2) * Math.PI / 4
+            val lit = index == active
+            Box(
+                Modifier
+                    .absoluteOffset(x = radius * cos(angle).toFloat(), y = radius * sin(angle).toFloat())
+                    .size(iconSize)
+                    .background(accent.copy(alpha = if (lit) 0.27f else 0.08f), CircleShape)
+                    .border(1.dp, accent.copy(alpha = if (lit) 0.95f else 0.24f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(iconSize * 0.58f),
+                    tint = accent.copy(alpha = if (lit) 1f else 0.63f))
             }
         }
     }
