@@ -391,7 +391,7 @@ class QRScanViewModel(application: Application) : AndroidViewModel(application) 
                 } else {
                     Uri.parse(
                         Libbox.generateRemoteProfileImportLink(
-                            "Kelevra",
+                            Kelevra.DISPLAY_NAME,
                             Kelevra.normalizeSubscription(raw),
                         ),
                     )

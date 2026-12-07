@@ -116,11 +116,11 @@ class AvtoVozvratTest {
     fun `тексты уведомления официальные и без слова защита`() {
         for (p in Povod.values()) {
             val (z, t) = AvtoVozvrat.tekst(p)
-            assertTrue(z, z.startsWith("Kelevra"))
+            assertTrue(z, z.startsWith("«Румб ВПН»"))
             assertTrue(t, t.contains("Нажмите, чтобы включить"))
             assertFalse("$z $t", "$z $t".lowercase().contains("защит"))
         }
-        assertEquals("Kelevra не включилась после обновления", AvtoVozvrat.tekst(Povod.OBNOVLENIE).first)
+        assertEquals("«Румб ВПН» не включился после обновления", AvtoVozvrat.tekst(Povod.OBNOVLENIE).first)
     }
 
     @Test

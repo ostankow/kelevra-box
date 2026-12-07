@@ -314,19 +314,19 @@ class PriglashenieTest {
 
     @Test
     fun pervyj_profil_nazyvaetsya_kak_ranshe() {
-        assertEquals("Kelevra", Priglashenie.imyaProfilya("https://$subkv/u/klyuch", emptyList(), "18.10"))
-        assertEquals("Kelevra", Priglashenie.imyaProfilya("https://$subkv/u/klyuch", listOf("Мой профиль"), "18.10"))
+        assertEquals("Румб ВПН", Priglashenie.imyaProfilya("https://$subkv/u/klyuch", emptyList(), "18.10"))
+        assertEquals("Румб ВПН", Priglashenie.imyaProfilya("https://$subkv/u/klyuch", listOf("Мой профиль"), "18.10"))
     }
 
     @Test
     fun vtoroj_profil_otlichaetsya_serverom() {
         assertEquals(
-            "Kelevra · node2kv",
-            Priglashenie.imyaProfilya("https://node2kv.example.com/u/klyuch", listOf("Kelevra"), "18.10"),
+            "Румб ВПН · node2kv",
+            Priglashenie.imyaProfilya("https://node2kv.example.com/u/klyuch", listOf("Румб ВПН"), "18.10"),
         )
         assertEquals(
-            "Kelevra · vpn",
-            Priglashenie.imyaProfilya("https://$subkv/k/KOD", listOf("kelevra "), "18.10"),
+            "Румб ВПН · vpn",
+            Priglashenie.imyaProfilya("https://$subkv/k/KOD", listOf("румб впн "), "18.10"),
         )
     }
 
@@ -334,14 +334,14 @@ class PriglashenieTest {
     fun tot_zhe_server_dobavlyaet_datu_potom_nomer() {
         val url = "https://node2kv.example.com/u/klyuch"
         assertEquals(
-            "Kelevra · node2kv · 18.10",
-            Priglashenie.imyaProfilya(url, listOf("Kelevra", "Kelevra · node2kv"), "18.10"),
+            "Румб ВПН · node2kv · 18.10",
+            Priglashenie.imyaProfilya(url, listOf("Румб ВПН", "Румб ВПН · node2kv"), "18.10"),
         )
         assertEquals(
-            "Kelevra · node2kv · 18.10 (3)",
+            "Румб ВПН · node2kv · 18.10 (3)",
             Priglashenie.imyaProfilya(
                 url,
-                listOf("Kelevra", "Kelevra · node2kv", "Kelevra · node2kv · 18.10", "Kelevra · node2kv · 18.10 (2)"),
+                listOf("Румб ВПН", "Румб ВПН · node2kv", "Румб ВПН · node2kv · 18.10", "Румб ВПН · node2kv · 18.10 (2)"),
                 "18.10",
             ),
         )
@@ -355,6 +355,6 @@ class PriglashenieTest {
         assertEquals("10.0.0.5", Priglashenie.korotkoeImyaServera("http://10.0.0.5:2096/sub/abc"))
         assertEquals("", Priglashenie.korotkoeImyaServera("ne-adres"))
         // Без сервера в адресе имя всё равно отличается: дата и номер.
-        assertEquals("Kelevra · 18.10", Priglashenie.imyaProfilya("ne-adres", listOf("Kelevra"), "18.10"))
+        assertEquals("Румб ВПН · 18.10", Priglashenie.imyaProfilya("ne-adres", listOf("Румб ВПН"), "18.10"))
     }
 }

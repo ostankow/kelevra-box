@@ -8,6 +8,7 @@ package io.nekohasekai.sfa
  * остальное достраиваем сами.
  */
 object Kelevra {
+    const val DISPLAY_NAME = "Румб ВПН"
     const val SUBSCRIPTION_HOST = SubscriptionLink.DEFAULT_HOST
 
     private const val CONFIG_SUFFIX = "/singbox"

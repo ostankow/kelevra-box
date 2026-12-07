@@ -302,7 +302,7 @@ class MainActivity :
             try {
                 val link =
                     Libbox.generateRemoteProfileImportLink(
-                        "Kelevra",
+                        Kelevra.DISPLAY_NAME,
                         Kelevra.normalizeSubscription(uri.toString()),
                     )
                 val profile = Libbox.parseRemoteProfileImportLink(link)
@@ -331,7 +331,7 @@ class MainActivity :
                 return
             }
             try {
-                val link = Libbox.generateRemoteProfileImportLink("Kelevra", url)
+                val link = Libbox.generateRemoteProfileImportLink(Kelevra.DISPLAY_NAME, url)
                 val profile = Libbox.parseRemoteProfileImportLink(link)
                 pendingImportProfile = Triple(profile.name, profile.host, profile.url)
                 showImportProfileDialog = true

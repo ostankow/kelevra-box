@@ -239,15 +239,15 @@ object Priglashenie {
             .take(32)
 
     /**
-     * Имя нового профиля из входа по коду. Первый профиль называется «Kelevra», как раньше.
+     * Имя нового профиля из входа по коду. Первый профиль получает название приложения.
      * Если такое имя уже занято, к нему добавляется сервер, выдавший профиль (первая часть
-     * имени хоста: «Kelevra · node2kv»), затем дата добавления, затем номер. Так новый
+     * имени хоста: «Румб ВПН · node2kv»), затем дата добавления, затем номер. Так новый
      * профиль в списке отличается от старого, а сервер берётся из самого адреса профиля.
      */
     fun imyaProfilya(url: String, zanyatye: Collection<String>, data: String): String {
         val zanyato = zanyatye.map { it.trim().lowercase() }.toSet()
         fun svobodno(imya: String) = imya.lowercase() !in zanyato
-        val baza = "Kelevra"
+        val baza = Kelevra.DISPLAY_NAME
         if (svobodno(baza)) return baza
         val server = korotkoeImyaServera(url)
         val sServerom = if (server.isEmpty()) baza else "$baza · $server"
