@@ -293,6 +293,10 @@ object AutoMode {
     /** Локальный вход основного канала — для пробы пульта «через туннель»; null — мерить нечем. */
     fun vhodOsnovnogo(): AutoModeExits.Endpoint? = layout.localProxy
 
+    /** Проба интерфейса привязана к выбранному выходу, даже если правила дают прямой доступ. */
+    fun diagnosticEntry(outbound: String?): AutoModeExits.Endpoint? = layout.entryFor(outbound)
+
+
     internal fun pulsStroka(
         avto: String,
         tunnel: Boolean,

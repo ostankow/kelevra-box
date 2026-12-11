@@ -160,9 +160,23 @@ fun SFANavHost(
                     onSelectChannel = { tag -> dashboardViewModel.selectChannel(tag) },
                     onConnect = { navController.navigate("connect") },
                     onOpenPanel = { navController.navigate("settings/panel") },
+                    onDiagnose = { navController.navigate("diagnose") },
                 )
             } else {
                 Unit
+            }
+        }
+
+        composable("diagnose") {
+            if (dashboardViewModel != null) {
+                val uiState by dashboardViewModel.uiState.collectAsState()
+                io.nekohasekai.sfa.compose.screen.settings.ConnectionCheckScreen(
+                    status = serviceStatus,
+                    outbound = uiState.activeOutbound,
+                    channels = uiState.channelRows.map { (name, delay, selected) -> ChannelRow(name, delay, selected) },
+                    onSelectChannel = dashboardViewModel::selectChannel,
+                    onBack = { navController.popBackStack() },
+                )
             }
         }
 

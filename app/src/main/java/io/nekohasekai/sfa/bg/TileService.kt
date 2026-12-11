@@ -1,12 +1,19 @@
 package io.nekohasekai.sfa.bg
 
 import android.app.KeyguardManager
+import android.app.PendingIntent
+import android.content.Intent
+import android.net.VpnService
+import android.os.Build
 import android.content.Context
 import android.os.UserManager
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import androidx.annotation.RequiresApi
+import io.nekohasekai.sfa.compose.MainActivity
+import io.nekohasekai.sfa.constant.ServiceMode
 import io.nekohasekai.sfa.constant.Status
+import io.nekohasekai.sfa.database.Settings
 
 @RequiresApi(24)
 class TileService :
@@ -17,8 +24,10 @@ class TileService :
     }
 
     private val connection = ServiceConnection(this, this)
+    private var ready = false
 
     override fun onServiceStatusChanged(status: Status) {
+        ready = true
         qsTile?.apply {
             state =
                 when (status) {
@@ -26,6 +35,14 @@ class TileService :
                     Status.Stopped -> Tile.STATE_INACTIVE
                     else -> Tile.STATE_UNAVAILABLE
                 }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                subtitle = when (status) {
+                    Status.Started -> "Включён"
+                    Status.Stopped -> "Выключен"
+                    Status.Starting -> "Подключение…"
+                    Status.Stopping -> "Отключение…"
+                }
+            }
             updateTile()
         }
     }
@@ -60,6 +77,7 @@ class TileService :
     }
 
     override fun onStopListening() {
+        ready = false
         connection.disconnect()
         super.onStopListening()
     }
@@ -76,10 +94,35 @@ class TileService :
     }
 
     private fun toggleService() {
+        if (!userUnlocked() || !ready) return
         when (connection.status) {
-            Status.Stopped -> BoxService.start()
+            Status.Stopped -> {
+                if (Settings.selectedProfile == -1L ||
+                    (Settings.serviceMode == ServiceMode.VPN && VpnService.prepare(this) != null)
+                ) {
+                    openAppForStart()
+                    return
+                }
+                try {
+                    BoxService.start()
+                } catch (e: IllegalStateException) {
+                    KLog.w(TAG, "Запуск из плитки: ${e.message}")
+                    openAppForStart()
+                }
+            }
             Status.Started -> BoxService.stop("человек: плитка")
-            else -> {}
+            else -> Unit
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun openAppForStart() {
+        val intent = Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE))
+        } else {
+            startActivityAndCollapse(intent)
         }
     }
 }

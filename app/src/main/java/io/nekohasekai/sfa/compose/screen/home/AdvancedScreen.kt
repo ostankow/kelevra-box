@@ -222,7 +222,7 @@ fun AdvancedScreen(
             )
             Spacer(Modifier.height(6.dp))
             Text(
-                text = "KELEVRA ${BuildConfig.VERSION_NAME}",
+                text = "${stringResource(R.string.app_name)} ${BuildConfig.VERSION_NAME}",
                 fontFamily = RobotoMono,
                 fontSize = 10.sp,
                 letterSpacing = 1.4.sp,

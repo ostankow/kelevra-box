@@ -265,6 +265,10 @@ class MainActivity :
         if (intent.categories?.contains("de.robv.android.xposed.category.MODULE_SETTINGS") == true) {
             pendingNavigationRoute.value = "settings/privilege"
         }
+        if (intent.action == android.service.quicksettings.TileService.ACTION_QS_TILE_PREFERENCES) {
+            pendingNavigationRoute.value = Screen.Settings.route
+            return
+        }
         if (intent.action == io.nekohasekai.sfa.bg.AvtoVozvrat.ACTION_VKLYUCHIT) {
             // Тап по «Kelevra не включилась»: действие человека — отсюда Android запуск
             // службы пускает всегда; разрешения (уведомления, VPN) спросит обычный путь.

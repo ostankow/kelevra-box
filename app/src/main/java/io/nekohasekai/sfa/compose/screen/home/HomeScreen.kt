@@ -158,6 +158,7 @@ fun HomeScreen(
     onSelectChannel: (String) -> Unit,
     onConnect: () -> Unit,
     onOpenPanel: () -> Unit = {},
+    onDiagnose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = K
@@ -395,6 +396,11 @@ fun HomeScreen(
                 }
             }
             if (meta != null) KHint(meta)
+        }
+        if (hasProfile) {
+            Spacer(Modifier.height(10.dp))
+            KButton(text = "Проверить подключение", ghost = true, enabled = !busy, onClick = onDiagnose,
+                modifier = Modifier.padding(horizontal = KDim.Pad))
         }
         if (showOrbit) {
             Spacer(Modifier.height(14.dp))
