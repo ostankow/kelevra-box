@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import io.nekohasekai.sfa.Kelevra
 import io.nekohasekai.sfa.bg.AutoMode
 import io.nekohasekai.sfa.bg.DefaultNetworkMonitor
@@ -49,7 +50,7 @@ fun ConnectionCheckScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
-    val manager = remember(context) { context.getSystemService(ConnectivityManager::class.java) }
+    val manager = remember(context) { ContextCompat.getSystemService(context, ConnectivityManager::class.java) }
     var attempt by remember { mutableIntStateOf(0) }
     var checking by remember { mutableStateOf(true) }
     var lines by remember { mutableStateOf(emptyList<CheckLine>()) }
